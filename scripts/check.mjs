@@ -122,11 +122,19 @@ for (const m of css.matchAll(/url\("?([^")]+)"?\)/g)) assertLocal('styles.css', 
 
 // Brand colours in styles.css stay in step with the palette record.
 const palette = JSON.parse(readFileSync(join(pub, 'assets/brand/palette.json'), 'utf8'));
-const tokens = { background: '--paper', surface: '--paper-raised', primary: '--signal', text: '--ink' };
+const tokens = { background: '--ivory', surface: '--surface', text: '--navy', slate: '--slate', gold: '--gold', accent_on_light: '--accent' };
 for (const [role, token] of Object.entries(tokens)) {
   const m = css.match(new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})`));
   if (!m) fail('styles.css', `missing colour token ${token}`);
   else if (m[1].toLowerCase() !== String(palette[role]).toLowerCase()) fail('styles.css', `${token} is ${m[1]}, palette.json ${role} is ${palette[role]}`);
+}
+
+// Every drawing a <use> or url(#…) asks for is on the page that asks.
+for (const file of ['index.html', '404.html']) {
+  const html = readFileSync(join(pub, file), 'utf8');
+  const ids = new Set(attrs(html, 'id'));
+  const wanted = [...html.matchAll(/<use\b[^>]*href="#([^"]+)"|url\(#([^)]+)\)/g)].map((m) => m[1] ?? m[2]);
+  for (const id of new Set(wanted)) if (!ids.has(id)) fail(file, `drawing #${id} is used but not defined`);
 }
 
 // Manifest icons resolve.

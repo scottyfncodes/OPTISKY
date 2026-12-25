@@ -1,52 +1,86 @@
-// Regenerates the social preview image (public/og-image.jpg) from the site's own
-// fonts, wordmark and photo. Run with `npm run brand-images` while `npm run serve`
+// Regenerates the app icons (public/assets/icons) and the social preview
+// (public/og-image.jpg). Run with `npm run brand-images` while `npm run serve`
 // is running; the output is committed so the site needs no build step.
-// The app icons live in public/assets/icons and are not rendered here.
+// Icon: OptiSky's supplied wing on the brand navy tile. Social preview: the
+// home page's own hero, at dusk.
 // Set CHROMIUM_PATH to use a browser other than Playwright's own.
 
 import { chromium } from '@playwright/test';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const icons = join(pub, 'assets/icons');
 const base = process.env.BASE_URL ?? 'http://localhost:4173';
-
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 
-const ogHtml = `<!doctype html><html><head><base href="${base}/"><link rel="stylesheet" href="styles.css"><style>
-  body{margin:0;width:1200px;height:630px;position:relative;overflow:hidden;background:var(--ink)}
-  img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 55%}
-  .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,28,51,.97) 0%,rgba(7,28,51,.88) 40%,rgba(7,28,51,.15) 80%)}
-  .copy{position:absolute;left:80px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
-  .logo{width:300px;height:auto;margin-bottom:64px}
-  h1{font:500 76px/1.02 var(--font-serif);letter-spacing:-.01em;color:var(--on-ink);margin:0;max-width:7.4em}
-  h1 em{font-style:italic;color:var(--signal-on-ink)}
-  .rule{width:56px;height:1px;background:var(--signal-on-ink);margin:40px 0 22px}
-  p{margin:0;font:600 17px/1 var(--font-display);letter-spacing:.22em;text-transform:uppercase;color:var(--on-ink-body)}
-</style></head><body>
-  <img class="bg" src="assets/img/hero-aircraft-1672.webp" alt="">
-  <div class="shade"></div>
-  <div class="copy">
-    <img class="logo" src="assets/brand/logo-light.svg" alt="">
-    <h1>Expert guidance for every mile <em>ahead.</em></h1>
-    <div class="rule"></div>
-    <p>Addison Airport, Texas · (972) 848-2022</p>
-  </div>
-</body></html>`;
+// ---------------------------------------------------------------- icons
+const wing = readFileSync(join(pub, 'assets/optisky-wing.svg'), 'utf8').replace(/^[\s\S]*?<defs>/, '<defs>').replace(/<\/svg>\s*$/, '');
 
-// Serve the composition from the site origin so assets and fonts load.
-await page.route(`${base}/__og`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: ogHtml }));
-await page.goto(`${base}/__og`, { waitUntil: 'networkidle' });
-await page.evaluate(async () => {
-  await Promise.all([
-    document.fonts.load('500 76px "Cormorant Garamond"'),
-    document.fonts.load('italic 500 76px "Cormorant Garamond"'),
-    document.fonts.load('600 17px "Barlow Condensed"'),
-  ]);
-  await document.fonts.ready;
+/** `margin` is the empty tile either side of the wing, as a share of its width. */
+const tile = ({ margin, radius }) => {
+  const width = 64 * (1 - 2 * margin);
+  const height = (width * 507) / 2020;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>OptiSky</title>
+<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#113a5e"/><stop offset="1" stop-color="#0b2d4a"/></linearGradient>
+<rect width="64" height="64" rx="${radius}" fill="url(#tile)"/>
+<svg x="${64 * margin}" y="${(64 - height) / 2}" width="${width}" height="${height}" viewBox="90 95 2020 507">${wing}</svg></svg>\n`;
+};
+
+const rounded = tile({ margin: 0.08, radius: 14 });
+const small = tile({ margin: 0.03, radius: 10 });
+const square = tile({ margin: 0.12, radius: 0 }); // iOS rounds it itself
+const maskable = tile({ margin: 0.2, radius: 0 }); // Android crops to its own shape
+writeFileSync(join(icons, 'icon.svg'), rounded);
+
+const page = await browser.newPage();
+const png = async (svg, size) => {
+  await page.setViewportSize({ width: size, height: size });
+  await page.setContent(`<style>*{margin:0}svg{display:block}body>svg{width:${size}px;height:${size}px}</style>${svg}`);
+  return page.screenshot({ omitBackground: true });
+};
+for (const [name, svg, size] of [
+  ['favicon-16', small, 16], ['favicon-32', small, 32], ['apple-touch-icon', square, 180],
+  ['icon-192', rounded, 192], ['icon-512', rounded, 512], ['icon-1024', square, 1024], ['icon-maskable-512', maskable, 512],
+]) writeFileSync(join(icons, `${name}.png`), await png(svg, size));
+
+// An .ico is a small directory followed by the PNGs themselves.
+const sizes = [16, 32, 48];
+const images = [];
+for (const size of sizes) images.push(await png(small, size));
+const directory = Buffer.alloc(6 + 16 * sizes.length);
+directory.writeUInt16LE(1, 2);
+directory.writeUInt16LE(sizes.length, 4);
+let offset = directory.length;
+sizes.forEach((size, i) => {
+  const at = 6 + 16 * i;
+  directory.writeUInt8(size, at);
+  directory.writeUInt8(size, at + 1);
+  directory.writeUInt16LE(1, at + 4);
+  directory.writeUInt16LE(32, at + 6);
+  directory.writeUInt32LE(images[i].length, at + 8);
+  directory.writeUInt32LE(offset, at + 12);
+  offset += images[i].length;
 });
-await page.screenshot({ path: join(pub, 'og-image.jpg'), type: 'jpeg', quality: 86 });
+writeFileSync(join(icons, 'favicon.ico'), Buffer.concat([directory, ...images]));
+
+// ------------------------------------------------------- social preview
+const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce', bypassCSP: true });
+const home = await context.newPage();
+await home.clock.setFixedTime(new Date('2026-06-10T23:30:00Z')); // dusk at Addison
+await home.goto(base, { waitUntil: 'load' });
+await home.addStyleTag({ content: `
+  .primary-nav, .hero-copy, .hero-actions, .facts-wrap { display: none !important; }
+  .brand-logo { width: 300px !important; }
+  .header-inner { height: 130px !important; max-width: none !important; padding: 0 72px !important; }
+  .site-header { position: absolute !important; inset: 0 0 auto; }
+  .hero { margin: 0 !important; min-height: 630px !important; height: 630px; padding: 158px 0 0 !important; }
+  .hero .wrap { padding: 0 72px !important; }
+  .hero h1 { font-size: 68px !important; }
+  .hero .field-art > svg { bottom: 0 !important; height: 330px !important; }` });
+await home.evaluate(() => document.fonts.ready);
+await home.screenshot({ path: join(pub, 'og-image.jpg'), type: 'jpeg', quality: 88 });
 
 await browser.close();
-console.log('Social preview written to public/og-image.jpg');
+console.log('Icons and social preview written.');

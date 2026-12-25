@@ -10,15 +10,16 @@ It is a static, single-page site: plain HTML, CSS, and a small script. There is 
 public/                 Everything that is deployed
   index.html            The page
   styles.css            All styles (tokens at the top)
-  script.js             Mobile menu, header state, desktop contact behaviour, service toggles, Pulse events, footer year
+  daylight.js           Picks the light for the hour at Addison, before first paint
+  script.js             Mobile menu, header state, desktop contact behaviour, service toggles, hangar doors, Pulse events, footer year
   404.html              Branded not-found page
-  assets/               Logo SVGs, hero images, self-hosted fonts (OFL)
+  assets/               Logo SVGs, app icons, self-hosted fonts (OFL)
   optisky.vcf           "Save contact" card
   og-image.jpg, favicon.svg, *.png, site.webmanifest, robots.txt
 scripts/
   check.mjs             Static integrity checks (also the Vercel build step)
   serve.mjs             Local server that mirrors vercel.json headers
-  render-brand-images.mjs  Regenerates favicons and the social image
+  render-brand-images.mjs  Regenerates the app icons and the social image
 tests/site.spec.js      Playwright tests (desktop + iPhone)
 vercel.json             Output dir, clean URLs, security and cache headers
 ```
@@ -53,11 +54,25 @@ Service copy uses only claims from the client's supplied package or OptiSky's ow
 - Founding year or transaction history
 - A street address or email address
 
+## Design
+
+The site shares its house style with HangarBook, the app: navy `#0B2D4A`, slate `#5B6770`, gold `#C9A96B`, ivory `#F7F7F5`; Montserrat, with B612 Mono (drawn for cockpit displays) for figures; brass buttons; and one drawn world of airfield, hangar and aircraft.
+
+- **Airfield** (hero, aircraft section, 404): lit for the hour at Addison Airport, not the visitor's clock. `daylight.js` sets `data-light` on `<html>` to `dawn`, `day`, `dusk` or `night` before first paint; the four palettes are at the top of `styles.css`. Without the script it is dusk.
+- **Hangar** (services): one hangar, three bays. For sale, being worked on, and under cover.
+- **Flight line** (aircraft): four aircraft at one scale. `--ft` is one foot, and each aircraft's width is its published length times that. They are reference drawings, not inventory; the section says so.
+- **Hangar doors** (contact): shut until first seen, then they open once.
+
+Everything drawn is inline SVG with no image files, filters or blurs. Only transforms and opacity animate, and `prefers-reduced-motion` stills all of it.
+
+The aircraft are HangarBook's own portraits. To add or refresh one, run `npm run --silent artwork -- <id>` in the HangarBook repository and paste the `<symbol>` into the `art-defs` block of `index.html`. References and dimensions are in HangarBook's `docs/aircraft-artwork.md`. Each page carries only the drawings it uses; `npm run check` fails if one is missing.
+
 ## Assets
 
-- `optisky-horizontal-white.svg` and `optisky-wing.svg` are the supplied artwork. Only their `viewBox` was tightened to remove built-in padding, so the logo sizes correctly; the vector paths are unchanged.
-- The hero is the supplied `hero-aircraft.png` (1.7 MB) re-encoded as WebP at 800/1200/1672 px plus a JPEG fallback.
-- DM Sans and Montserrat are self-hosted variable fonts under the SIL Open Font License (licences in `public/assets/fonts/`).
+- `optisky-horizontal-white.svg` and `optisky-wing.svg` are the supplied artwork. Only their `viewBox` was tightened to remove built-in padding; the vector paths are unchanged.
+- `brand/logo.svg` and `brand/logo-light.svg` are that logo's wing and lettering at header size: same paths, set on one line without the tagline and divider, which cannot be read that small.
+- `npm run brand-images` (with `npm run serve` running) draws the icons from the wing and the social image from the home page's hero.
+- Montserrat and B612 Mono are self-hosted under the SIL Open Font License (licences in `public/assets/fonts/`).
 
 ## Deployment
 

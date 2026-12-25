@@ -1,9 +1,9 @@
 {
- "license": "LicenseRef-Project-Owned",
+ "license": "LicenseRef-Client-Supplied: owned by OptiSky, LLC; supplied in the client's site package for use on this website",
  "attribution": null,
  "source": {
-  "production": "20261121T055947Z-optisky-website-2488",
-  "task": "icon.derivatives",
-  "record": null
+  "supplied_by": "client",
+  "derived_from": "public/assets/optisky-wing.svg",
+  "see": "README.md (Assets)"
  }
 }
