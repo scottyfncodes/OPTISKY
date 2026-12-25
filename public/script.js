@@ -42,9 +42,16 @@
     if (event.matches && isOpen()) setOpen(false);
   });
 
-  // Solid header once the page scrolls past the top of the hero.
+  // The header is clear over the sky and turns solid once the page moves. The
+  // browser's own bar takes the colour of whichever is under it.
+  const themeColor = document.querySelector('meta[name="theme-color"]');
   if (header) {
-    const update = () => header.classList.toggle('is-solid', window.scrollY > 24);
+    const sky = getComputedStyle(document.documentElement).getPropertyValue('--sky-1').trim();
+    const update = () => {
+      const solid = window.scrollY > 24;
+      header.classList.toggle('is-solid', solid);
+      themeColor?.setAttribute('content', solid ? '#ffffff' : sky);
+    };
     update();
     window.addEventListener('scroll', update, { passive: true });
   }
@@ -106,28 +113,22 @@
     const from = link.closest('section[id]')?.id || link.closest('header, footer')?.tagName.toLowerCase() || 'page';
     const href = link.getAttribute('href');
     if (href.startsWith('tel:')) track('call_click', { from });
-    else if (link.classList.contains('service-link')) track('service_click', { from: link.closest('.service')?.querySelector('.service-index')?.textContent.replace(/^\d+\s*/, '').trim() });
+    else if (link.classList.contains('service-link')) track('service_click', { from: link.closest('.service')?.dataset.service });
     else if (href.endsWith('.vcf')) track('save_contact');
   });
 
-  // Plot the services route and the route into the contact waypoint the first
-  // time each comes into view. Without motion (or an observer) they show complete.
-  const plots = document.querySelectorAll('[data-plot]');
+  // The hangar doors on the contact section stay shut until they are first seen,
+  // then slide open once. Without motion (or an observer) they are simply open.
+  const doors = document.querySelector('[data-doors]');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (plots.length) {
-    if (!('IntersectionObserver' in window)) {
-      plots.forEach((el) => el.classList.add('is-plotted'));
-    } else {
-      if (!calm) plots.forEach((el) => el.classList.add('will-plot'));
-      const watcher = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-plotted');
-          watcher.unobserve(entry.target);
-        });
-      }, { threshold: 0.2 });
-      plots.forEach((el) => watcher.observe(el));
-    }
+  if (doors && !calm && 'IntersectionObserver' in window) {
+    doors.classList.add('is-shut');
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      doors.classList.remove('is-shut');
+      watcher.disconnect();
+    }, { threshold: 0.6 });
+    watcher.observe(doors);
   }
 
   // Footer year

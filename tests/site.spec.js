@@ -27,7 +27,8 @@ test.describe('OptiSky home page', () => {
   test('every image renders', async ({ page }) => {
     await page.goto('/');
     for (const img of await page.locator('img').all()) {
-      await img.scrollIntoViewIfNeeded();
+      // The header carries a light and a dark logo and shows one at a time.
+      if (await img.isVisible()) await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
   });
@@ -61,7 +62,7 @@ test.describe('OptiSky home page', () => {
 
   test('primary CTA is "Talk with OptiSky" and leads to the contact section', async ({ page }, testInfo) => {
     await page.goto('/');
-    const primaries = page.locator('a.nav-cta, .hero .button--primary, .intro-body .text-link');
+    const primaries = page.locator('a.nav-cta, .hero .button--primary, .intro .text-link');
     await expect(primaries).toHaveCount(3);
     for (const cta of await primaries.all()) {
       await expect(cta).toHaveText(/Talk with OptiSky/);
@@ -77,9 +78,9 @@ test.describe('OptiSky home page', () => {
     await page.goto('/');
     const services = page.locator('.service');
     await expect(services).toHaveCount(3);
-    const expected = [/Acquire & sell/i, /Manage/i, /Protect/i];
+    const expected = ['Acquire & sell', 'Manage', 'Protect'];
     for (const [i, service] of (await services.all()).entries()) {
-      await expect(service.locator('.service-index')).toHaveText(expected[i]);
+      await expect(service).toHaveAttribute('data-service', expected[i]);
       expect(await service.locator('.service-list li').count()).toBeGreaterThanOrEqual(3);
       // Touch devices call directly; mouse devices go to the contact section.
       await expect(service.locator('.service-link')).toHaveAttribute('href', isMobile(testInfo) ? PHONE : '#contact');
@@ -145,6 +146,23 @@ test.describe('OptiSky home page', () => {
     await expect(header).not.toHaveClass(/is-solid/);
     await page.mouse.wheel(0, 600);
     await expect(header).toHaveClass(/is-solid/);
+  });
+
+  // The sky follows the clock at Addison, whatever time zone the visitor is in.
+  for (const [light, at] of [['dawn', '11:30'], ['day', '17:00'], ['dusk', '23:30'], ['night', '08:00']]) {
+    test(`the field is lit for ${light} at Addison`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(`2026-06-10T${at}:00Z`));
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-light', light);
+    });
+  }
+
+  test('the hangar doors open when the contact section is reached', async ({ page }) => {
+    await page.goto('/');
+    const doors = page.locator('[data-doors]');
+    await expect(doors).toHaveClass(/is-shut/);
+    await doors.scrollIntoViewIfNeeded();
+    await expect(doors).not.toHaveClass(/is-shut/);
   });
 
   test('keyboard users can skip to content and see focus', async ({ page }) => {
