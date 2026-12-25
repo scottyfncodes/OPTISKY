@@ -2,7 +2,7 @@
 // (public/og-image.jpg). Run with `npm run brand-images` while `npm run serve`
 // is running; the output is committed so the site needs no build step.
 // Icon: OptiSky's supplied wing on the brand navy tile. Social preview: the
-// home page's own hero, at dusk.
+// home page's own hero.
 // Set CHROMIUM_PATH to use a browser other than Playwright's own.
 
 import { chromium } from '@playwright/test';
@@ -68,17 +68,15 @@ writeFileSync(join(icons, 'favicon.ico'), Buffer.concat([directory, ...images]))
 // ------------------------------------------------------- social preview
 const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce', bypassCSP: true });
 const home = await context.newPage();
-await home.clock.setFixedTime(new Date('2026-06-10T23:30:00Z')); // dusk at Addison
 await home.goto(base, { waitUntil: 'load' });
 await home.addStyleTag({ content: `
-  .primary-nav, .hero-copy, .hero-actions, .facts-wrap { display: none !important; }
+  .primary-nav, .hero-foot { display: none !important; }
   .brand-logo { width: 300px !important; }
-  .header-inner { height: 130px !important; max-width: none !important; padding: 0 72px !important; }
+  .header-inner { height: 132px !important; max-width: none !important; padding: 0 68px !important; }
   .site-header { position: absolute !important; inset: 0 0 auto; }
-  .hero { margin: 0 !important; min-height: 630px !important; height: 630px; padding: 158px 0 0 !important; }
-  .hero .wrap { padding: 0 72px !important; }
-  .hero h1 { font-size: 68px !important; }
-  .hero .field-art > svg { bottom: 0 !important; height: 330px !important; }` });
+  .hero { margin: 0 !important; min-height: 0 !important; height: 630px; padding: 128px 0 0 !important; }
+  .hero .wrap { padding: 0 68px !important; }
+  .hero h1 { font-size: 52px !important; }` });
 await home.evaluate(() => document.fonts.ready);
 await home.screenshot({ path: join(pub, 'og-image.jpg'), type: 'jpeg', quality: 88 });
 

@@ -148,22 +148,33 @@ test.describe('OptiSky home page', () => {
     await expect(header).toHaveClass(/is-solid/);
   });
 
-  // The sky follows the clock at Addison, whatever time zone the visitor is in.
-  for (const [light, at] of [['dawn', '11:30'], ['day', '17:00'], ['dusk', '23:30'], ['night', '08:00']]) {
-    test(`the field is lit for ${light} at Addison`, async ({ page }) => {
-      await page.clock.setFixedTime(new Date(`2026-06-10T${at}:00Z`));
+  test('dimension lines are drawn out when the aircraft are reached', async ({ page }) => {
+    await page.goto('/');
+    const lineup = page.locator('[data-lineup]');
+    await expect(lineup).toHaveClass(/is-waiting/);
+    await lineup.scrollIntoViewIfNeeded();
+    await expect(lineup).not.toHaveClass(/is-waiting/);
+  });
+
+  test('the aircraft are drawn to one scale', async ({ page }) => {
+    await page.goto('/');
+    const perFoot = await page.locator('.elevation').evaluateAll((els) =>
+      els.map((el) => el.querySelector('svg').getBoundingClientRect().width / parseFloat(el.querySelector('.dimension').textContent)));
+    expect(perFoot).toHaveLength(4);
+    for (const ratio of perFoot) expect(ratio).toBeCloseTo(perFoot[0], 1);
+  });
+
+  // The headline stands in open sky and the copy on the ramp, clear of the jet.
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
+    test(`the hero words clear the jet at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
       await page.goto('/');
-      await expect(page.locator('html')).toHaveAttribute('data-light', light);
+      const [photo, title, copy] = await Promise.all(['.hero-photo img', '.hero h1', '.hero-copy'].map((s) => page.locator(s).boundingBox()));
+      // In the tall frame the tail tops out 39% of the way down and the wheels stand at 69%.
+      expect(title.y + title.height).toBeLessThanOrEqual(photo.y + photo.height * 0.392);
+      expect(copy.y).toBeGreaterThanOrEqual(photo.y + photo.height * 0.69);
     });
   }
-
-  test('the hangar doors open when the contact section is reached', async ({ page }) => {
-    await page.goto('/');
-    const doors = page.locator('[data-doors]');
-    await expect(doors).toHaveClass(/is-shut/);
-    await doors.scrollIntoViewIfNeeded();
-    await expect(doors).not.toHaveClass(/is-shut/);
-  });
 
   test('keyboard users can skip to content and see focus', async ({ page }) => {
     await page.goto('/');
