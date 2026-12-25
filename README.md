@@ -10,8 +10,7 @@ It is a static, single-page site: plain HTML, CSS, and a small script. There is 
 public/                 Everything that is deployed
   index.html            The page
   styles.css            All styles (tokens at the top)
-  daylight.js           Picks the light for the hour at Addison, before first paint
-  script.js             Mobile menu, header state, desktop contact behaviour, service toggles, hangar doors, Pulse events, footer year
+  script.js             Mobile menu, header state, desktop contact behaviour, service toggles, dimension lines, Pulse events, footer year
   404.html              Branded not-found page
   assets/               Logo SVGs, app icons, self-hosted fonts (OFL)
   optisky.vcf           "Save contact" card
@@ -56,23 +55,24 @@ Service copy uses only claims from the client's supplied package or OptiSky's ow
 
 ## Design
 
-The site shares its house style with HangarBook, the app: navy `#0B2D4A`, slate `#5B6770`, gold `#C9A96B`, ivory `#F7F7F5`; Montserrat, with B612 Mono (drawn for cockpit displays) for figures; brass buttons; and one drawn world of airfield, hangar and aircraft.
+Two materials carry the page; everything else is type, rules and space.
 
-- **Airfield** (hero, aircraft section, 404): lit for the hour at Addison Airport, not the visitor's clock. `daylight.js` sets `data-light` on `<html>` to `dawn`, `day`, `dusk` or `night` before first paint; the four palettes are at the top of `styles.css`. Without the script it is dusk.
-- **Hangar** (services): one hangar, three bays. For sale, being worked on, and under cover.
-- **Flight line** (aircraft): four aircraft at one scale. `--ft` is one foot, and each aircraft's width is its published length times that. They are reference drawings, not inventory; the section says so.
-- **Hangar doors** (contact): shut until first seen, then they open once.
+- **One photograph**: the client's jet on the ramp at dusk. The headline stands in its sky and the copy on its ramp, with the jet left clear between them. The far left of the same frame, hills and runway lights, closes the page behind the footer.
+- **Elevations**: aircraft side views in a single line weight, solid glass and the gold stripe. In the aircraft section four of them stand on one ground line at one scale (`--ft` is one foot), each with its published length on a dimension line. They are reference drawings, not inventory; the section says so.
 
-Everything drawn is inline SVG with no image files, filters or blurs. Only transforms and opacity animate, and `prefers-reduced-motion` stills all of it.
+The palette and type are shared with HangarBook, the app: navy `#0B2D4A`, ink `#071626` (the photograph's shadow), slate `#5B6770`, gold `#C9A96B`, ivory `#F7F7F5`, and Montserrat. Gold is for the stripe, the one main action and small marks. Corners are 4px. There are no shadows on cards because there are no cards.
 
-The aircraft are HangarBook's own portraits. To add or refresh one, run `npm run --silent artwork -- <id>` in the HangarBook repository and paste the `<symbol>` into the `art-defs` block of `index.html`. References and dimensions are in HangarBook's `docs/aircraft-artwork.md`. Each page carries only the drawings it uses; `npm run check` fails if one is missing.
+Motion is one thing: the dimension lines draw out the first time they are seen. `prefers-reduced-motion` removes it.
+
+The elevations are HangarBook's own aircraft. To add or refresh one, run `npm run --silent artwork -- <id>` in the HangarBook repository and paste the `<symbol>` into the `art-defs` block of `index.html`. References and dimensions are in HangarBook's `docs/aircraft-artwork.md`. `npm run check` fails if a drawing is used but missing.
 
 ## Assets
 
 - `optisky-horizontal-white.svg` and `optisky-wing.svg` are the supplied artwork. Only their `viewBox` was tightened to remove built-in padding; the vector paths are unchanged.
 - `brand/logo.svg` and `brand/logo-light.svg` are that logo's wing and lettering at header size: same paths, set on one line without the tagline and divider, which cannot be read that small.
+- `img/ramp-at-dusk-*` is the supplied photograph (1672 x 941), graded from royal blue to the brand navy and enlarged. `ramp-at-dusk-tall-*` is a phone crop that fades to ink above and below; `field-lights-*` is the far left of the frame. If a larger original turns up, use it.
 - `npm run brand-images` (with `npm run serve` running) draws the icons from the wing and the social image from the home page's hero.
-- Montserrat and B612 Mono are self-hosted under the SIL Open Font License (licences in `public/assets/fonts/`).
+- Montserrat is self-hosted under the SIL Open Font License (licence in `public/assets/fonts/`).
 
 ## Deployment
 

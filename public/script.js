@@ -42,15 +42,14 @@
     if (event.matches && isOpen()) setOpen(false);
   });
 
-  // The header is clear over the sky and turns solid once the page moves. The
+  // The header is clear over the photograph and turns solid once the page moves. The
   // browser's own bar takes the colour of whichever is under it.
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (header) {
-    const sky = getComputedStyle(document.documentElement).getPropertyValue('--sky-1').trim();
     const update = () => {
       const solid = window.scrollY > 24;
       header.classList.toggle('is-solid', solid);
-      themeColor?.setAttribute('content', solid ? '#ffffff' : sky);
+      themeColor?.setAttribute('content', solid ? '#f7f7f5' : '#071626');
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -117,18 +116,18 @@
     else if (href.endsWith('.vcf')) track('save_contact');
   });
 
-  // The hangar doors on the contact section stay shut until they are first seen,
-  // then slide open once. Without motion (or an observer) they are simply open.
-  const doors = document.querySelector('[data-doors]');
+  // The dimension lines under the aircraft are drawn out, nose to tail, the
+  // first time they are seen. Without motion (or an observer) they are just there.
+  const lineup = document.querySelector('[data-lineup]');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (doors && !calm && 'IntersectionObserver' in window) {
-    doors.classList.add('is-shut');
+  if (lineup && !calm && 'IntersectionObserver' in window) {
+    lineup.classList.add('is-waiting');
     const watcher = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      doors.classList.remove('is-shut');
+      lineup.classList.remove('is-waiting');
       watcher.disconnect();
-    }, { threshold: 0.6 });
-    watcher.observe(doors);
+    }, { threshold: 0.35 });
+    watcher.observe(lineup);
   }
 
   // Footer year

@@ -122,7 +122,7 @@ for (const m of css.matchAll(/url\("?([^")]+)"?\)/g)) assertLocal('styles.css', 
 
 // Brand colours in styles.css stay in step with the palette record.
 const palette = JSON.parse(readFileSync(join(pub, 'assets/brand/palette.json'), 'utf8'));
-const tokens = { background: '--ivory', surface: '--surface', text: '--navy', slate: '--slate', gold: '--gold', accent_on_light: '--accent' };
+const tokens = { background: '--ivory', surface: '--surface', text: '--navy', slate: '--slate', ink: '--ink', gold: '--gold', accent_on_light: '--accent' };
 for (const [role, token] of Object.entries(tokens)) {
   const m = css.match(new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})`));
   if (!m) fail('styles.css', `missing colour token ${token}`);
