@@ -27,10 +27,23 @@ test.describe('OptiSky home page', () => {
   test('every image renders', async ({ page }) => {
     await page.goto('/');
     for (const img of await page.locator('img').all()) {
-      // The header carries a light and a dark logo and shows one at a time.
-      if (await img.isVisible()) await img.scrollIntoViewIfNeeded();
+      await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
+  });
+
+  test('the logo is part of the page, and deepens its gold on ivory', async ({ page }) => {
+    await page.goto('/');
+    const brand = page.locator('.site-header .brand');
+    await expect(brand).toHaveText('OptiSky');
+    await expect(brand).toHaveAccessibleName(/^OptiSky/);
+    await expect(page.locator('.site-header img')).toHaveCount(0);
+    const box = await brand.locator('.mark use').boundingBox();
+    expect(box.width).toBeGreaterThan(28);
+    const gold = () => brand.locator('.gold-2').evaluate((el) => getComputedStyle(el).stopColor);
+    expect(await gold()).toBe('rgb(201, 169, 107)');
+    await page.evaluate(() => window.scrollTo(0, 1600));
+    await expect.poll(gold).toBe('rgb(127, 97, 40)');
   });
 
   for (const width of [320, 375, 393, 430, 768, 820, 1024, 1280, 1920]) {

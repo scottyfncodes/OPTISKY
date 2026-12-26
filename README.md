@@ -12,7 +12,7 @@ public/                 Everything that is deployed
   styles.css            All styles (tokens at the top)
   script.js             Mobile menu, header state, desktop contact behaviour, service toggles, dimension lines, Pulse events, footer year
   404.html              Branded not-found page
-  assets/               Logo SVGs, app icons, self-hosted fonts (OFL)
+  assets/               App icons, photographs, self-hosted fonts (OFL)
   optisky.vcf           "Save contact" card
   og-image.jpg, favicon.svg, *.png, site.webmanifest, robots.txt
 scripts/
@@ -62,16 +62,19 @@ Two materials carry the page; everything else is type, rules and space.
 
 The palette and type are shared with HangarBook, the app: navy `#0B2D4A`, ink `#071626` (the photograph's shadow), slate `#5B6770`, gold `#C9A96B`, ivory `#F7F7F5`, and Montserrat. Gold is for the stripe, the one main action and small marks. Corners are 4px. There are no shadows on cards because there are no cards.
 
+The logo is HangarBook's, with this name: the gold hangar with an aircraft parked nose-on, and "OptiSky" in Montserrat in its own camel case. Its geometry is `MARK_PATHS` in HangarBook's `scripts/build-brand.mjs`; here it is the `#mark` group in `index.html` and `404.html`, and the icons are drawn from that. It is part of the page rather than an image file, so no browser can keep an old one. On ivory it wears a deeper gold.
+
+Only the font is cached long-term. Images are checked for a newer version on every visit.
+
 Motion is one thing: the dimension lines draw out the first time they are seen. `prefers-reduced-motion` removes it.
 
 The elevations are HangarBook's own aircraft. To add or refresh one, run `npm run --silent artwork -- <id>` in the HangarBook repository and paste the `<symbol>` into the `art-defs` block of `index.html`. References and dimensions are in HangarBook's `docs/aircraft-artwork.md`. `npm run check` fails if a drawing is used but missing.
 
 ## Assets
 
-- `optisky-horizontal-white.svg` and `optisky-wing.svg` are the supplied artwork. Only their `viewBox` was tightened to remove built-in padding; the vector paths are unchanged.
-- `brand/logo.svg` and `brand/logo-light.svg` are that logo's wing and lettering at header size: same paths, set on one line without the tagline and divider, which cannot be read that small.
+- `optisky-horizontal-white.svg` and `optisky-wing.svg` are the supplied artwork. Only their `viewBox` was tightened to remove built-in padding; the vector paths are unchanged. Kept as originals; the site does not use them.
 - `img/ramp-at-dusk-*` is the supplied photograph (1672 x 941), graded from royal blue to the brand navy and enlarged. `ramp-at-dusk-tall-*` is a phone crop that fades to ink above and below; `field-lights-*` is the far left of the frame. If a larger original turns up, use it.
-- `npm run brand-images` (with `npm run serve` running) draws the icons from the wing and the social image from the home page's hero.
+- `npm run brand-images` (with `npm run serve` running) draws the icons and the social image from the home page's hero.
 - Montserrat is self-hosted under the SIL Open Font License (licence in `public/assets/fonts/`).
 
 ## Deployment

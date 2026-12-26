@@ -145,6 +145,13 @@ for (const icon of manifest.icons) assertLocal('site.webmanifest', icon.src);
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 if (vercel.outputDirectory !== 'public') fail('vercel.json', 'outputDirectory must be "public"');
 
+// Only the font may be cached for good. Anything else keeps its name when it
+// changes, and a phone would go on showing the old one (the logo once did).
+for (const { source, headers } of vercel.headers) {
+  const cache = headers.find((h) => h.key.toLowerCase() === 'cache-control');
+  if (cache && !source.startsWith('/assets/fonts/')) fail('vercel.json', `${source} sets Cache-Control; only /assets/fonts/ may`);
+}
+
 // Keep shipped images lean (the original hero PNG was 1.7 MB).
 for (const ref of [...attrs(index, 'src'), ...attrs(index, 'srcset')]) {
   const p = localPath(ref.split(/\s/)[0]);
