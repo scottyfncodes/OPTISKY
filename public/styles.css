@@ -26,6 +26,8 @@
   --ink: #071626;           /* the photograph's own shadow */
   --slate: #5b6770;
   --gold: #c9a96b;
+  --gold-light: #ebd6a6;    /* the two ends of the logo's gold */
+  --gold-deep: #a88849;
   --ivory: #f7f7f5;
   --surface: #ffffff;
 
@@ -197,10 +199,16 @@ h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.0
   margin-inline: auto;
   padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
-.brand { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; }
-.brand-logo { width: clamp(144px, 44vw, 172px); height: auto; }
-.brand-logo--solid, .is-solid .brand-logo--scene, .is-open .brand-logo--scene { display: none; }
-.is-solid .brand-logo--solid, .is-open .brand-logo--solid { display: block; }
+/* The logo is HangarBook's: its hangar, and the name in the same type. Drawn in
+   the page, so a browser can never show an older one. */
+.brand { display: inline-flex; align-items: center; gap: .625rem; min-height: 44px; margin-right: auto; text-decoration: none; }
+.mark { flex: none; display: block; }
+.wordmark { font-size: 1.375rem; font-weight: 620; letter-spacing: .01em; line-height: 1.1; white-space: nowrap; }
+.gold-1 { stop-color: var(--gold-light); }
+.gold-2 { stop-color: var(--gold); }
+.gold-3 { stop-color: var(--gold-deep); }
+.is-solid .gold-1, .is-open .gold-1 { stop-color: var(--gold-deep); }
+.is-solid .gold-2, .is-open .gold-2, .is-solid .gold-3, .is-open .gold-3 { stop-color: var(--accent); }
 
 .header-call {
   display: inline-flex;
@@ -253,7 +261,7 @@ h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.0
 .nav-cta { border-radius: var(--radius); }
 
 @media (min-width: 921px) {
-  .brand-logo { width: 219px; }
+  .wordmark { font-size: 1.5rem; }
   .header-call, .menu-toggle { display: none; }
   .primary-nav { display: block; }
   .primary-nav ul { display: flex; align-items: center; gap: 2.25rem; }
@@ -443,7 +451,6 @@ h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.0
 }
 @media (min-width: 1000px), (min-width: 500px) and (min-resolution: 1.5dppx) { .site-footer { background-image: url("/assets/img/field-lights-2000.webp"); } }
 .footer-grid { display: grid; gap: 1.75rem; }
-.footer-logo { width: 236px; }
 .footer-brand p { margin-top: .75rem; font-size: .9375rem; color: var(--d-body); }
 .footer-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
 .footer-nav a, .footer-contact a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: .9375rem; text-decoration: none; }
@@ -463,7 +470,6 @@ h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.0
 
 /* --------------------------------------------------------------------- 404 */
 .not-found .hero { min-height: 100svh; margin-top: 0; padding-top: calc(env(safe-area-inset-top) + 1.25rem); }
-.not-found .brand-logo { display: block; }
 .not-found .brand { margin: 0 0 clamp(1.5rem, 6svh, 4rem); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,9 +1,5 @@
 {
- "license": "LicenseRef-Client-Supplied: owned by OptiSky, LLC; supplied in the client's site package for use on this website",
- "attribution": null,
- "source": {
-  "supplied_by": "client",
-  "derived_from": "public/assets/optisky-wing.svg",
-  "see": "README.md (Assets)"
- }
+ "license": "LicenseRef-Proprietary",
+ "attribution": "HangarBook by HaveAnApp",
+ "source": "HangarBook's hangar mark, from geometry in its scripts/build-brand.mjs; drawn by scripts/render-brand-images.mjs; no third-party source"
 }
