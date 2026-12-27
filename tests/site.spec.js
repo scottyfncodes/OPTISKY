@@ -10,6 +10,11 @@ test.beforeEach(({ page }) => page.route('https://hangarbook.vercel.app/**', (ro
   route.fulfill({ json: { open: false }, headers: { 'access-control-allow-origin': '*' } })
 )));
 
+// Page views from a test are not visits, and Pulse's host turns away a browser that loads this often.
+test.beforeEach(({ page }) => page.route('https://haveanapp-pulse-collect.vercel.app/**', (route) => (
+  route.fulfill({ contentType: 'application/javascript', body: '' })
+)));
+
 test.describe('OptiSky home page', () => {
   test('loads without console errors or failed requests', async ({ page }) => {
     const problems = [];
@@ -25,6 +30,7 @@ test.describe('OptiSky home page', () => {
     await page.waitForLoadState('networkidle');
 
     expect(problems).toEqual([]);
+    await expect(page.locator('script[src="https://haveanapp-pulse-collect.vercel.app/p.js"]')).toHaveCount(1);
     await expect(page).toHaveTitle(/OptiSky/);
     await expect(page.locator('h1')).toHaveText('Turnkey solutions for the sky.');
     await expect(page.locator('#expertise-title')).toHaveText(/Expert guidance\s+for every\s+mile\s+ahead\./);
