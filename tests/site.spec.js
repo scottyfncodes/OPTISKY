@@ -32,7 +32,7 @@ test.describe('OptiSky home page', () => {
     expect(problems).toEqual([]);
     await expect(page.locator('script[src="https://haveanapp-pulse-collect.vercel.app/p.js"]')).toHaveCount(1);
     await expect(page).toHaveTitle(/OptiSky/);
-    await expect(page.locator('h1')).toHaveText('Turnkey solutions for the sky.');
+    await expect(page.locator('h1')).toHaveText('Turnkey Solutions for the Sky');
     await expect(page.locator('#expertise-title')).toHaveText(/Expert guidance\s+for every\s+mile\s+ahead\./);
   });
 
