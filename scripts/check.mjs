@@ -25,7 +25,8 @@ const assertLocal = (file, ref) => {
   if (!ref || /^(https?:|tel:|mailto:|data:|#)/.test(ref)) return;
   const p = localPath(ref);
   if (ref === '/' || ref === '') return;
-  if (!existsSync(p) || !statSync(p).isFile()) fail(file, `missing local file for "${ref}"`);
+  // A page's address leaves off its .html.
+  if (![p, `${p}.html`].some((f) => existsSync(f) && statSync(f).isFile())) fail(file, `missing local file for "${ref}"`);
 };
 
 const attrs = (html, name) =>
@@ -34,7 +35,7 @@ const attrs = (html, name) =>
 function checkHtml(file) {
   const html = readFileSync(join(pub, file), 'utf8');
 
-  if (!/<html lang="en">/.test(html)) fail(file, 'missing <html lang="en">');
+  if (!/<html lang="en"[ >]/.test(html)) fail(file, 'missing <html lang="en">');
   if (!/<title>[^<]{10,}<\/title>/.test(html)) fail(file, 'missing descriptive <title>');
   if (!/name="viewport"/.test(html)) fail(file, 'missing viewport meta');
 
@@ -105,9 +106,8 @@ function checkHtml(file) {
   return html;
 }
 
-const index = checkHtml('index.html');
-checkHtml('404.html');
-checkHtml('request-insurance-quote.html');
+const PAGES = ['index.html', '404.html', 'request-insurance-quote.html', 'pilot-history.html'];
+const [index] = PAGES.map(checkHtml);
 
 for (const needed of ['#about', '#expertise', '#approach', '#aircraft', '#contact']) {
   if (!index.includes(`id="${needed.slice(1)}"`)) fail('index.html', `missing section ${needed}`);
@@ -135,7 +135,7 @@ for (const [role, token] of Object.entries(tokens)) {
 }
 
 // Every drawing a <use> or url(#…) asks for is on the page that asks.
-for (const file of ['index.html', '404.html', 'request-insurance-quote.html']) {
+for (const file of PAGES) {
   const html = readFileSync(join(pub, file), 'utf8');
   const ids = new Set(attrs(html, 'id'));
   const wanted = [...html.matchAll(/<use\b[^>]*href="#([^"]+)"|url\(#([^)]+)\)/g)].map((m) => m[1] ?? m[2]);
@@ -152,10 +152,21 @@ if (vercel.outputDirectory !== 'public') fail('vercel.json', 'outputDirectory mu
 
 // Only the font may be cached for good. Anything else keeps its name when it
 // changes, and a phone would go on showing the old one (the logo once did).
+// The pilot's form is the other way round: a shared computer keeps none of it.
 for (const { source, headers } of vercel.headers) {
   const cache = headers.find((h) => h.key.toLowerCase() === 'cache-control');
-  if (cache && !source.startsWith('/assets/fonts/')) fail('vercel.json', `${source} sets Cache-Control; only /assets/fonts/ may`);
+  if (cache && cache.value !== 'no-store' && !source.startsWith('/assets/fonts/')) fail('vercel.json', `${source} sets Cache-Control; only /assets/fonts/ may`);
 }
+
+// People type a date of birth or their details into these: nothing from elsewhere runs on them.
+for (const file of ['request-insurance-quote.html', 'pilot-history.html']) {
+  if (/<script\b[^>]*src="https?:/.test(readFileSync(join(pub, file), 'utf8'))) fail(file, 'a script from another site');
+}
+
+// The pilot's form draws the logo this page defines, and asks only this site,
+// which forwards to HangarBook, so its cookie is the site's own.
+if (!readFileSync(join(pub, 'pilot-form.js'), 'utf8').includes('#logo')) fail('pilot-form.js', 'does not draw the logo; rebuild it from HangarBook');
+if (!vercel.rewrites?.some((r) => r.source.startsWith('/api/pilot-form/'))) fail('vercel.json', 'the Pilot History form is not forwarded to HangarBook');
 
 // Keep shipped images lean (the original hero PNG was 1.7 MB).
 for (const ref of [...attrs(index, 'src'), ...attrs(index, 'srcset')]) {
