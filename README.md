@@ -62,7 +62,7 @@ Two materials carry the page; everything else is type, rules and space.
 
 The palette and type are shared with HangarBook, the app: navy `#0B2D4A`, ink `#071626` (the photograph's shadow), slate `#5B6770`, gold `#C9A96B`, ivory `#F7F7F5`, and Montserrat. Gold is for the stripe, the one main action and small marks. Corners are 4px. There are no shadows on cards because there are no cards.
 
-The logo is HangarBook's, with this name: the gold hangar with an aircraft parked nose-on, and "OptiSky" in Montserrat in its own camel case. Its geometry is `MARK_PATHS` in HangarBook's `scripts/build-brand.mjs`; here it is the `#mark` group in `index.html` and `404.html`, and the icons are drawn from that. It is part of the page rather than an image file, so no browser can keep an old one. On ivory it wears a deeper gold.
+The logo is OptiSky's own: the supplied wing and lettering, set on one line without the tagline and divider, which cannot be read at header size. It is the `#logo` group in `index.html` and `404.html`, part of the page rather than an image file, so no browser can keep an old one. The app icon is the wing on `#071C33`. HangarBook has a different mark, a hangar, drawn in the same faceted gold; the two are never swapped.
 
 Only the font is cached long-term. Images are checked for a newer version on every visit.
 
@@ -72,9 +72,9 @@ The elevations are HangarBook's own aircraft. To add or refresh one, run `npm ru
 
 ## Assets
 
-- `optisky-horizontal-white.svg` and `optisky-wing.svg` are the supplied artwork. Only their `viewBox` was tightened to remove built-in padding; the vector paths are unchanged. Kept as originals; the site does not use them.
+- `optisky-horizontal-white.svg` and `optisky-wing.svg` are the supplied artwork. Only their `viewBox` was tightened to remove built-in padding; the vector paths are unchanged. The page's logo and the icons are made from them.
 - `img/ramp-at-dusk-*` is the supplied photograph (1672 x 941), graded from royal blue to the brand navy and enlarged. `ramp-at-dusk-tall-*` is a phone crop that fades to ink above and below; `field-lights-*` is the far left of the frame. If a larger original turns up, use it.
-- `npm run brand-images` (with `npm run serve` running) draws the icons and the social image from the home page's hero.
+- `npm run brand-images` (with `npm run serve` running) draws the icons from the wing and the social image from the home page's hero.
 - Montserrat is self-hosted under the SIL Open Font License (licence in `public/assets/fonts/`).
 
 ## Deployment

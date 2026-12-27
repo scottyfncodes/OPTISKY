@@ -32,18 +32,16 @@ test.describe('OptiSky home page', () => {
     }
   });
 
-  test('the logo is part of the page, and deepens its gold on ivory', async ({ page }) => {
+  test('the logo is OptiSky\'s own, part of the page, and reads on photo and ivory', async ({ page }) => {
     await page.goto('/');
     const brand = page.locator('.site-header .brand');
-    await expect(brand).toHaveText('OptiSky');
     await expect(brand).toHaveAccessibleName(/^OptiSky/);
     await expect(page.locator('.site-header img')).toHaveCount(0);
-    const box = await brand.locator('.mark use').boundingBox();
-    expect(box.width).toBeGreaterThan(28);
-    const gold = () => brand.locator('.gold-2').evaluate((el) => getComputedStyle(el).stopColor);
-    expect(await gold()).toBe('rgb(201, 169, 107)');
+    expect((await brand.locator('.logo use').boundingBox()).width).toBeGreaterThan(130);
+    const lettering = () => brand.locator('.logo').evaluate((el) => getComputedStyle(el).color);
+    expect(await lettering()).toBe('rgb(247, 247, 245)');
     await page.evaluate(() => window.scrollTo(0, 1600));
-    await expect.poll(gold).toBe('rgb(127, 97, 40)');
+    await expect.poll(lettering).toBe('rgb(11, 45, 74)');
   });
 
   for (const width of [320, 375, 393, 430, 768, 820, 1024, 1280, 1920]) {
