@@ -2,13 +2,14 @@
 
 Marketing site for **OptiSky, LLC** — aircraft acquisition and sales, aircraft management, and aviation insurance support through OptiSurance. Built and maintained by HaveAnApp.
 
-It is a static, single-page site: plain HTML, CSS, and a small script. There is no framework, backend, database, or form handler. The only outside script is HaveAnApp Pulse, which counts page views anonymously with no cookies (allowed in the CSP in `vercel.json`). It also records a few actions so we can see what brings in calls: `call_click` (with the section it came from), `service_click`, `copy_number`, `save_contact`, and `outbound_click` for the Controller.com listings.
+It is a static site: plain HTML, CSS, and small scripts. There is no framework, and no backend or database of its own. The one form, the insurance quote request, sends to HangarBook, OptiSky's client system; see [Quote requests](#quote-requests). The only outside script is HaveAnApp Pulse, which counts page views anonymously with no cookies (allowed in the CSP in `vercel.json`). It also records a few actions so we can see what brings in calls: `call_click` (with the section it came from), `service_click`, `copy_number`, `save_contact`, and `outbound_click` for the Controller.com listings.
 
 ## Structure
 
 ```
 public/                 Everything that is deployed
-  index.html            The page
+  index.html            The home page
+  request-insurance-quote.html, quote.js   The insurance quote request
   styles.css            All styles (tokens at the top)
   script.js             Mobile menu, header state, desktop contact behaviour, service toggles, dimension lines, Pulse events, footer year
   404.html              Branded not-found page
@@ -19,7 +20,7 @@ scripts/
   check.mjs             Static integrity checks (also the Vercel build step)
   serve.mjs             Local server that mirrors vercel.json headers
   render-brand-images.mjs  Regenerates the app icons and the social image
-tests/site.spec.js      Playwright tests (desktop + iPhone)
+tests/                  Playwright tests (desktop + iPhone); quote.spec.js answers for HangarBook
 vercel.json             Output dir, clean URLs, security and cache headers
 ```
 
@@ -42,6 +43,17 @@ These come from the client's supplied site package and were cross-checked agains
 | Phone | (972) 848-2022 → `tel:+19728482022` |
 | Location | Addison, Texas |
 | Aircraft listings | https://www.controller.com/listings/for-sale/optisky/aircraft/?AccountCRMID=614910 |
+
+## Quote requests
+
+`/request-insurance-quote` asks for the state the aircraft is based in and the type of insurance, checks those with HangarBook, and only then asks for a name and the aircraft. HangarBook makes every decision: whether requests are open, which types of insurance and states are accepted, and whether what arrives is complete. Nothing about eligibility is written in this repository, and nothing should be.
+
+- **Opening it.** An admin opens requests in HangarBook, Settings, Quote requests on the website, once OptiSky has verified the states. No deployment is needed here: the page starts taking requests, and the insurance link on the home page changes from a call to the form. Closed, or with HangarBook unreachable, both offer the phone number.
+- **Trying it.** The same settings screen has a practice link. It works while requests are closed, and what it sends is marked as practice.
+- **When it opens for good**, remove the `noindex` line from `request-insurance-quote.html`.
+- The page has no Pulse script, because people type their details into it.
+- HangarBook accepts browsers only from the addresses in its `PUBLIC_SITE_ORIGINS` (by default `https://optisky.vercel.app`), so the form does not work on preview deployments. Add the custom domain there when there is one.
+- The wording about coverage, and the line about where details are kept, need OptiSky's approval before opening.
 
 ## Content sources
 

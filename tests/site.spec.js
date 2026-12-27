@@ -5,6 +5,11 @@ const LISTINGS = 'https://www.controller.com/listings/for-sale/optisky/aircraft/
 
 const isMobile = (testInfo) => testInfo.project.name === 'iphone';
 
+// The home page asks HangarBook whether quote requests are open. See quote.spec.js.
+test.beforeEach(({ page }) => page.route('https://hangarbook.vercel.app/**', (route) => (
+  route.fulfill({ json: { open: false }, headers: { 'access-control-allow-origin': '*' } })
+)));
+
 test.describe('OptiSky home page', () => {
   test('loads without console errors or failed requests', async ({ page }) => {
     const problems = [];

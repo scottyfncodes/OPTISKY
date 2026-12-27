@@ -464,6 +464,68 @@ h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.0
   .footer-base { margin-top: 3.5rem; }
 }
 
+/* ----------------------------------------------------------- quote request */
+/* The one page where the site asks for something: same grid, ruled groups,
+   plain fields. Errors are said in words beside the field, in one red. */
+.quote { --error: #a3341f; padding-top: clamp(2.25rem, 1.5rem + 3.5vw, 5rem); min-height: 80svh; }
+.quote h1 { font-size: clamp(2.125rem, 1.4rem + 2.7vw, 3.5rem); line-height: 1.08; }
+.quote-intro { display: grid; gap: 1.25rem; }
+.quote-terms { max-width: 46ch; padding-top: 1.25rem; border-top: 1px solid var(--rule-strong); color: var(--text-body); }
+.quote-call { color: var(--text-muted); }
+.quote-call a { display: inline-block; padding-block: .625rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+.quote h2 { margin-bottom: 1.5rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -.025em; }
+.quote h2:focus { outline: none; }
+.quote form { display: grid; justify-items: start; }
+.quote .fields { display: grid; gap: 0 1.25rem; width: 100%; margin-bottom: 2.5rem; }
+.field { min-width: 0; width: 100%; margin: 0 0 1.375rem; padding: 0; border: 0; }
+.field > label, .field > legend { display: block; margin-bottom: .5rem; padding: 0; font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.optional { margin-left: .25rem; font-weight: 400; color: var(--text-muted); }
+.field input:not([type="radio"], [type="checkbox"]), .field select, .field textarea {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: .75rem .875rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 1rem/1.5 var(--font);
+  appearance: none;
+}
+.field select { padding-right: 2.5rem; background: var(--surface) url("/assets/icons/chevron.svg") right .9375rem center / 12px 8px no-repeat; }
+.field textarea { resize: vertical; }
+.field :is(input, select, textarea):focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+.field[data-invalid] :is(input:not([type="radio"], [type="checkbox"]), select, textarea) { border-color: var(--error); }
+.field-error { margin-top: .4375rem; font-size: .875rem; font-weight: 600; line-height: 1.45; color: var(--error); }
+.hint { margin-top: .5rem; max-width: 62ch; font-size: .8125rem; line-height: 1.55; color: var(--text-muted); }
+form > .hint { margin-top: 1.25rem; }
+.choices { border-top: 1px solid var(--rule); }
+.choice { display: flex; align-items: flex-start; gap: .75rem; padding: .8125rem 0; border-bottom: 1px solid var(--rule); line-height: 1.5; cursor: pointer; }
+.choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--navy); }
+.choices--row { display: flex; gap: 2.5rem; border: 0; }
+.choices--row .choice { padding: .625rem 0; border: 0; }
+.choice--check { margin: 0 !important; padding: 1.25rem 0; border-top: 1px solid var(--rule-strong); font-weight: 400 !important; color: var(--text-body); }
+.quote-chosen { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; margin-bottom: 2.25rem; padding: .625rem 0; border-block: 1px solid var(--rule-strong); }
+.quote-chosen p { font-weight: 600; }
+.link-button { min-height: 44px; padding: 0; border: 0; background: none; font: 600 .9375rem/1.2 var(--font); color: var(--accent); cursor: pointer; }
+.button--plain { border-color: var(--rule-strong); background: none; color: var(--text); }
+.quote .button { min-width: 11rem; }
+.quote .button[disabled] { opacity: .6; cursor: default; }
+.quote-message { display: grid; justify-items: start; gap: 1rem; color: var(--text-body); }
+.quote-message h2 { margin: 0; color: var(--text); }
+.quote-message .particulars { width: 100%; margin: .5rem 0 0; color: var(--text); }
+.quote-loading { color: var(--text-muted); }
+.quote-refusal, .quote-error, .quote-practice { width: 100%; margin-bottom: 1.5rem; padding: 1rem 0; border-block: 1px solid var(--rule-strong); }
+.quote-error { border-color: var(--error); color: var(--error); font-weight: 600; }
+.quote-practice { margin-bottom: 2rem; border-color: var(--accent); color: var(--text-body); font-size: .9375rem; }
+.quote-practice strong { color: var(--accent); }
+.quote-website { position: absolute; left: -200vw; }
+@media (min-width: 461px) { .quote .fields { grid-template-columns: 1fr 1fr; align-items: start; } .field--wide { grid-column: 1 / -1; } }
+@media (min-width: 921px) { .quote-intro { position: sticky; top: calc(var(--header-h) + 3rem); } }
+@media (max-width: 920px) { .quote-main { margin-top: 2rem; } }
+@media (max-width: 460px) { .quote .button { width: 100%; } }
+@media (hover: hover) { .link-button:hover { text-decoration: underline; text-underline-offset: .35em; } .button--plain:hover { background: rgba(11, 45, 74, .05); } }
+
 /* --------------------------------------------------------------------- 404 */
 .not-found .hero { min-height: 100svh; margin-top: 0; padding-top: calc(env(safe-area-inset-top) + 1.25rem); }
 .not-found .brand { margin: 0 0 clamp(1.5rem, 6svh, 4rem); }
