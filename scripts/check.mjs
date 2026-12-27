@@ -38,7 +38,11 @@ function checkHtml(file) {
   if (!/<title>[^<]{10,}<\/title>/.test(html)) fail(file, 'missing descriptive <title>');
   if (!/name="viewport"/.test(html)) fail(file, 'missing viewport meta');
 
-  for (const ref of [...attrs(html, 'src'), ...attrs(html, 'href')]) assertLocal(file, ref);
+  // "/#about" is a section of the home page, whose own check covers its ids.
+  for (const ref of [...attrs(html, 'src'), ...attrs(html, 'href')]) if (!ref.startsWith('/#')) assertLocal(file, ref);
+  for (const href of attrs(html, 'href').filter((h) => h.startsWith('/#'))) {
+    if (!readFileSync(join(pub, 'index.html'), 'utf8').includes(`id="${href.slice(2)}"`)) fail(file, `${href} has no matching id on the home page`);
+  }
   for (const set of [...attrs(html, 'srcset'), ...attrs(html, 'imagesrcset')]) {
     for (const part of set.split(',')) assertLocal(file, part.trim().split(/\s+/)[0]);
   }
@@ -103,6 +107,7 @@ function checkHtml(file) {
 
 const index = checkHtml('index.html');
 checkHtml('404.html');
+checkHtml('request-insurance-quote.html');
 
 for (const needed of ['#about', '#expertise', '#approach', '#aircraft', '#contact']) {
   if (!index.includes(`id="${needed.slice(1)}"`)) fail('index.html', `missing section ${needed}`);
@@ -130,7 +135,7 @@ for (const [role, token] of Object.entries(tokens)) {
 }
 
 // Every drawing a <use> or url(#…) asks for is on the page that asks.
-for (const file of ['index.html', '404.html']) {
+for (const file of ['index.html', '404.html', 'request-insurance-quote.html']) {
   const html = readFileSync(join(pub, file), 'utf8');
   const ids = new Set(attrs(html, 'id'));
   const wanted = [...html.matchAll(/<use\b[^>]*href="#([^"]+)"|url\(#([^)]+)\)/g)].map((m) => m[1] ?? m[2]);

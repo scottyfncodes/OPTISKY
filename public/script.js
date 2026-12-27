@@ -44,8 +44,9 @@
 
   // The header is clear over the photograph and turns solid once the page moves. The
   // browser's own bar takes the colour of whichever is under it.
+  // Pages without the photograph say so (data-header="solid") and stay as they are.
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (header) {
+  if (header && header.dataset.header !== 'solid') {
     const update = () => {
       const solid = window.scrollY > 24;
       header.classList.toggle('is-solid', solid);
@@ -67,7 +68,9 @@
 
   const applyPointer = () => {
     const desk = pointer.matches;
-    serviceLinks.forEach((link) => link.setAttribute('href', desk ? '#contact' : 'tel:+19728482022'));
+    serviceLinks.forEach((link) => {
+      if (!link.dataset.online) link.setAttribute('href', desk ? '#contact' : 'tel:+19728482022');
+    });
     if (callButton && copyButton && canCopy) {
       callButton.hidden = desk;
       copyButton.hidden = !desk;
@@ -75,6 +78,25 @@
   };
   applyPointer();
   pointer.addEventListener('change', applyPointer);
+
+  // While OptiSky is taking quote requests online (an admin decides, in
+  // HangarBook), the insurance link goes to the form. Asked only when the
+  // link is about to be seen; with no answer it stays a call.
+  const quoteLink = document.querySelector('[data-quote-link]');
+  if (quoteLink && 'IntersectionObserver' in window) {
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      try {
+        const reply = await fetch('https://hangarbook.vercel.app/api/public/quotes/status');
+        if (!(await reply.json()).open) return;
+        quoteLink.dataset.online = 'true';
+        quoteLink.href = '/request-insurance-quote';
+        quoteLink.firstChild.textContent = 'Request an insurance quote ';
+      } catch { /* It stays a call. */ }
+    }, { rootMargin: '600px' });
+    near.observe(quoteLink);
+  }
 
   let copyReset;
   copyButton?.addEventListener('click', async () => {
