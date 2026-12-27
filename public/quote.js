@@ -58,7 +58,14 @@ async function ask(path, body) {
   }
 }
 
+/** What stands beside the form, or beside the number to call. */
+function introduce(open) {
+  document.querySelectorAll('[data-when-open]').forEach((el) => { el.hidden = !open; });
+  document.querySelector('[data-when-closed]').hidden = open;
+}
+
 function closed(text, canRetry) {
+  introduce(false);
   say($('[data-closed-text]'), text);
   $('[data-retry]').hidden = !canRetry;
   show('closed', { focus: false });
@@ -119,7 +126,7 @@ async function start() {
   if (status.status === 403) sessionStorage.removeItem('practice');
   if (!status.ok) return closed(status.error ?? OFFLINE, status.status === 0 || status.status >= 500);
   if (!status.open) return closed('OptiSky is not taking quote requests online right now. A call is the quickest way to start.', false);
-  document.querySelectorAll('[data-when-open]').forEach((el) => { el.hidden = false; });
+  introduce(true);
   $('[data-practice]').hidden = !status.practice;
   $('[data-coverages]').replaceChildren(...status.coverages.map(({ id, label }) => {
     const choice = document.createElement('label');

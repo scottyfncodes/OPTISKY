@@ -60,7 +60,7 @@
   // service links go to the contact section and the contact card offers to
   // copy the number. Touch devices keep the direct phone links.
   const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const serviceLinks = document.querySelectorAll('.service-link');
+  const serviceLinks = document.querySelectorAll('.service-link[href^="tel:"]');
   const callButton = document.querySelector('[data-call-button]');
   const copyButton = document.querySelector('[data-copy-phone]');
   const copyStatus = document.querySelector('[data-copy-status]');
@@ -68,9 +68,7 @@
 
   const applyPointer = () => {
     const desk = pointer.matches;
-    serviceLinks.forEach((link) => {
-      if (!link.dataset.online) link.setAttribute('href', desk ? '#contact' : 'tel:+19728482022');
-    });
+    serviceLinks.forEach((link) => link.setAttribute('href', desk ? '#contact' : 'tel:+19728482022'));
     if (callButton && copyButton && canCopy) {
       callButton.hidden = desk;
       copyButton.hidden = !desk;
@@ -78,25 +76,6 @@
   };
   applyPointer();
   pointer.addEventListener('change', applyPointer);
-
-  // While OptiSky is taking quote requests online (an admin decides, in
-  // HangarBook), the insurance link goes to the form. Asked only when the
-  // link is about to be seen; with no answer it stays a call.
-  const quoteLink = document.querySelector('[data-quote-link]');
-  if (quoteLink && 'IntersectionObserver' in window) {
-    const near = new IntersectionObserver(async ([entry]) => {
-      if (!entry.isIntersecting) return;
-      near.disconnect();
-      try {
-        const reply = await fetch('https://hangarbook.vercel.app/api/public/quotes/status');
-        if (!(await reply.json()).open) return;
-        quoteLink.dataset.online = 'true';
-        quoteLink.href = '/request-insurance-quote';
-        quoteLink.firstChild.textContent = 'Request an insurance quote ';
-      } catch { /* It stays a call. */ }
-    }, { rootMargin: '600px' });
-    near.observe(quoteLink);
-  }
 
   let copyReset;
   copyButton?.addEventListener('click', async () => {
@@ -135,6 +114,7 @@
     const href = link.getAttribute('href');
     if (href.startsWith('tel:')) track('call_click', { from });
     else if (link.classList.contains('service-link')) track('service_click', { from: link.closest('.service')?.dataset.service });
+    else if (href === '/request-insurance-quote') track('quote_click', { from });
     else if (href.endsWith('.vcf')) track('save_contact');
   });
 

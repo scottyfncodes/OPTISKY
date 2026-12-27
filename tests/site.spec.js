@@ -5,11 +5,6 @@ const LISTINGS = 'https://www.controller.com/listings/for-sale/optisky/aircraft/
 
 const isMobile = (testInfo) => testInfo.project.name === 'iphone';
 
-// The home page asks HangarBook whether quote requests are open. See quote.spec.js.
-test.beforeEach(({ page }) => page.route('https://hangarbook.vercel.app/**', (route) => (
-  route.fulfill({ json: { open: false }, headers: { 'access-control-allow-origin': '*' } })
-)));
-
 // Page views from a test are not visits, and Pulse's host turns away a browser that loads this often.
 test.beforeEach(({ page }) => page.route('https://haveanapp-pulse-collect.vercel.app/**', (route) => (
   route.fulfill({ contentType: 'application/javascript', body: '' })
@@ -56,7 +51,7 @@ test.describe('OptiSky home page', () => {
     await expect.poll(lettering).toBe('rgb(11, 45, 74)');
   });
 
-  for (const width of [320, 375, 393, 430, 768, 820, 1024, 1280, 1920]) {
+  for (const width of [320, 375, 393, 430, 768, 820, 921, 1024, 1280, 1920]) {
     test(`no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
@@ -83,19 +78,37 @@ test.describe('OptiSky home page', () => {
     await expect(page.locator('#contact a.contact-phone')).toHaveText(/\(972\) 848-2022/);
   });
 
-  test('primary CTA is "Talk with OptiSky" and leads to the contact section', async ({ page }, testInfo) => {
+  test('asking for a quote is the first thing to do, on the page and in the menu', async ({ page }) => {
+    await page.route('https://hangarbook.vercel.app/**', (route) => route.fulfill({ json: { open: false }, headers: { 'access-control-allow-origin': '*' } }));
     await page.goto('/');
-    const primaries = page.locator('a.nav-cta, .hero .button--primary, .intro .text-link');
-    await expect(primaries).toHaveCount(3);
+    const primaries = page.locator('a.nav-cta, .hero .button--primary');
+    await expect(primaries).toHaveCount(2);
     for (const cta of await primaries.all()) {
-      await expect(cta).toHaveText(/Talk with OptiSky/);
-      await expect(cta).toHaveAttribute('href', '#contact');
+      await expect(cta).toHaveText('Request a quote');
+      await expect(cta).toHaveAttribute('href', '/request-insurance-quote');
     }
     await page.locator('.hero .button--primary').click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Request an insurance quote' })).toBeVisible();
+  });
+
+  test('"Talk with OptiSky" leads to the contact section', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.intro .text-link').click();
     await expect(page).toHaveURL(/#contact$/);
     await expect(page.locator('#contact h2')).toBeInViewport();
     await expect(page.locator('#contact [data-call-button]')).toHaveAttribute('href', PHONE);
   });
+
+  for (const width of [921, 1000, 1100]) {
+    test(`the menu fits on one line at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const brand = await page.locator('.site-header .brand').boundingBox();
+      const boxes = await Promise.all((await page.locator('.primary-nav a').all()).map((a) => a.boundingBox()));
+      expect(boxes[0].x - (brand.x + brand.width)).toBeGreaterThanOrEqual(20);
+      for (const box of boxes) expect(box.height).toBeLessThanOrEqual(46);
+    });
+  }
 
   test('each service has concrete deliverables and its own CTA', async ({ page }, testInfo) => {
     await page.goto('/');
@@ -105,10 +118,11 @@ test.describe('OptiSky home page', () => {
     for (const [i, service] of (await services.all()).entries()) {
       await expect(service).toHaveAttribute('data-service', expected[i]);
       expect(await service.locator('.service-list li').count()).toBeGreaterThanOrEqual(3);
-      // Touch devices call directly; mouse devices go to the contact section.
-      await expect(service.locator('.service-link')).toHaveAttribute('href', isMobile(testInfo) ? PHONE : '#contact');
+      // Insurance has a form. For the others touch devices call directly; mouse devices go to the contact section.
+      const href = i === 2 ? '/request-insurance-quote' : isMobile(testInfo) ? PHONE : '#contact';
+      await expect(service.locator('.service-link')).toHaveAttribute('href', href);
     }
-    await expect(services.nth(2).locator('.service-link')).toHaveText(/insurance comparison/i);
+    await expect(services.nth(2).locator('.service-link')).toHaveText(/insurance quote/i);
   });
 
   test('aircraft listings link opens Controller.com safely', async ({ page }) => {

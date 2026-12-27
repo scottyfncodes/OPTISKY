@@ -1,6 +1,7 @@
 // Minimal local server that mirrors the Vercel config closely enough for
 // testing: serves public/, applies vercel.json headers (including the CSP),
-// supports clean URLs, and returns 404.html for unknown paths.
+// supports clean URLs, and returns 404.html for unknown paths. With
+// HANGARBOOK_URL set it also forwards what vercel.json forwards to HangarBook.
 
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -11,6 +12,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
 const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 const port = Number(process.env.PORT ?? 4173);
+const hangarbook = process.env.HANGARBOOK_URL;
+const forwards = /^\/api\/pilot-form\/(open|confirm|save|sign|pdf)$/;
+
+async function forward(req, res) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !['host', 'connection', 'content-length'].includes(k)));
+  const reply = await fetch(new URL(req.url, hangarbook), { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
+  if (reply.headers.getSetCookie().length) res.setHeader('set-cookie', reply.headers.getSetCookie());
+  res.writeHead(reply.status, Object.fromEntries([...reply.headers].filter(([k]) => k !== 'set-cookie' && k !== 'content-encoding' && k !== 'content-length')));
+  res.end(Buffer.from(await reply.arrayBuffer()));
+}
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -41,6 +54,7 @@ const resolve = (pathname) => {
 
 createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
+  if (hangarbook && forwards.test(pathname)) return void forward(req, res);
   const decoded = decodeURIComponent(pathname);
   const file = resolve(decoded);
   const status = file ? 200 : 404;

@@ -2,7 +2,9 @@
 
 Marketing site for **OptiSky, LLC** — aircraft acquisition and sales, aircraft management, and aviation insurance support through OptiSurance. Built and maintained by HaveAnApp.
 
-It is a static site: plain HTML, CSS, and small scripts. There is no framework, and no backend or database of its own. The one form, the insurance quote request, sends to HangarBook, OptiSky's client system; see [Quote requests](#quote-requests). The only outside script is HaveAnApp Pulse, which counts page views anonymously with no cookies (allowed in the CSP in `vercel.json`). It also records a few actions so we can see what brings in calls: `call_click` (with the section it came from), `service_click`, `copy_number`, `save_contact`, and `outbound_click` for the Controller.com listings.
+**This site is where customers are.** HangarBook is OptiSky's internal system, for staff only. Anything a customer sees or fills in belongs here; deciding what is accepted, and everything that comes back, belongs in HangarBook. Two forms cross that line: [quote requests](#quote-requests) and [pilot histories](#pilot-histories).
+
+It is a static site: plain HTML, CSS, and small scripts, with no backend or database of its own. The one part not written here is the pilot history form, which is built from HangarBook. The only outside script is HaveAnApp Pulse, which counts page views anonymously with no cookies (allowed in the CSP in `vercel.json`). It also records a few actions so we can see what brings in calls: `quote_click` and `call_click` (each with the section it came from), `service_click`, `copy_number`, `save_contact`, and `outbound_click` for the Controller.com listings.
 
 ## Structure
 
@@ -10,6 +12,8 @@ It is a static site: plain HTML, CSS, and small scripts. There is no framework, 
 public/                 Everything that is deployed
   index.html            The home page
   request-insurance-quote.html, quote.js   The insurance quote request
+  pilot-history.html    The page around the pilot history form
+  pilot-form.js, pilot-form.css   That form, built from HangarBook; do not edit here
   styles.css            All styles (tokens at the top)
   script.js             Mobile menu, header state, desktop contact behaviour, service toggles, dimension lines, Pulse events, footer year
   404.html              Branded not-found page
@@ -20,8 +24,8 @@ scripts/
   check.mjs             Static integrity checks (also the Vercel build step)
   serve.mjs             Local server that mirrors vercel.json headers
   render-brand-images.mjs  Regenerates the app icons and the social image
-tests/                  Playwright tests (desktop + iPhone); quote.spec.js answers for HangarBook
-vercel.json             Output dir, clean URLs, security and cache headers
+tests/                  Playwright tests (desktop + iPhone); the form tests answer for HangarBook
+vercel.json             Output dir, clean URLs, the forward to HangarBook, security and cache headers
 ```
 
 ## Working locally
@@ -48,12 +52,24 @@ These come from the client's supplied site package and were cross-checked agains
 
 `/request-insurance-quote` asks for the state the aircraft is based in and the type of insurance, checks those with HangarBook, and only then asks for a name and the aircraft. HangarBook makes every decision: whether requests are open, which types of insurance and states are accepted, and whether what arrives is complete. Nothing about eligibility is written in this repository, and nothing should be.
 
-- **Opening it.** An admin opens requests in HangarBook, Settings, Quote requests on the website, once OptiSky has verified the states. No deployment is needed here: the page starts taking requests, and the insurance link on the home page changes from a call to the form. Closed, or with HangarBook unreachable, both offer the phone number.
+- **Opening it.** An admin opens requests in HangarBook, Settings, Quote requests and licensed states, once OptiSky has verified the states. No deployment is needed here: the page starts taking requests. Closed, or with HangarBook unreachable, it gives the phone number and what to have ready.
 - **Trying it.** The same settings screen has a practice link. It works while requests are closed, and what it sends is marked as practice.
 - **When it opens for good**, remove the `noindex` line from `request-insurance-quote.html`.
 - The page has no Pulse script, because people type their details into it.
 - HangarBook accepts browsers only from the addresses in its `PUBLIC_SITE_ORIGINS` (by default `https://optisky.vercel.app`), so the form does not work on preview deployments. Add the custom domain there when there is one.
 - The wording about coverage, and the line about where details are kept, need OptiSky's approval before opening.
+
+## Pilot histories
+
+`/pilot-history` is the seven-step form a pilot fills in for an insurance application. Nobody finds it by browsing: staff make a link in HangarBook, from a contact or a quote request, and the link's secret is after the `#`, so it is in no log. Without a working link the page opens nothing.
+
+- **How it reaches HangarBook.** `vercel.json` forwards the form's five requests (`/api/pilot-form/open`, `confirm`, `save`, `sign`, `pdf`) to HangarBook. To the browser it is all this site, so the cookie that lets a pilot back in stays out of reach of scripts. Nothing is kept here.
+- **Changing the form.** Its source is in HangarBook (`src/pilot`, `src/lib/pilot-history.ts`), because the server checks the same rules and prints the same words. From the HangarBook repository run `npm run pilot-form -- --outDir ../OPTISKY/public`, then commit `pilot-form.js` and `pilot-form.css`. The page around it is edited here.
+- **Order of release.** A change to the fields or wording goes out in HangarBook first, then here. In between, HangarBook sees that this page shows an earlier version and asks pilots to try again shortly, so nobody signs words other than the ones on the PDF.
+- **Previews** forward to the production HangarBook. A link made on a HangarBook preview opens the live page here and will not work.
+- The page has no Pulse script and its own stricter security policy, because people type a date of birth and a license number into it.
+
+To run both together, start HangarBook locally, then `HANGARBOOK_URL=http://localhost:<port> npm run serve`. HangarBook's `npm run e2e:website` walks a customer through both.
 
 ## Content sources
 
@@ -74,7 +90,7 @@ Two materials carry the page; everything else is type, rules and space.
 
 The palette and type are shared with HangarBook, the app: navy `#0B2D4A`, ink `#071626` (the photograph's shadow), slate `#5B6770`, gold `#C9A96B`, ivory `#F7F7F5`, and Montserrat. Gold is for the stripe, the one main action and small marks. Corners are 4px. There are no shadows on cards because there are no cards.
 
-The logo is OptiSky's own: the supplied wing and lettering, set on one line without the tagline and divider, which cannot be read at header size. It is the `#logo` group in `index.html` and `404.html`, part of the page rather than an image file, so no browser can keep an old one. The app icon is the wing on `#071C33`. HangarBook has a different mark, a hangar, drawn in the same faceted gold; the two are never swapped.
+The logo is OptiSky's own: the supplied wing and lettering, set on one line without the tagline and divider, which cannot be read at header size. It is the `#logo` group in every page, part of the page rather than an image file, so no browser can keep an old one. The app icon is the wing on `#071C33`. HangarBook has a different mark, a hangar, drawn in the same faceted gold; the two are never swapped.
 
 Only the font is cached long-term. Images are checked for a newer version on every visit.
 

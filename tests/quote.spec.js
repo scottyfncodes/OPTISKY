@@ -47,6 +47,8 @@ test.describe('insurance quote request', () => {
     await expect(page.getByRole('heading', { name: 'Please call us for a quote' })).toBeVisible();
     await expect(page.locator('form:visible')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Call (972) 848-2022' })).toHaveAttribute('href', 'tel:+19728482022');
+    await expect(page.getByRole('heading', { name: 'Helpful to have ready' })).toBeVisible();
+    await expect(page.getByText('Two questions first.')).toBeHidden();
   });
 
   test('asks nothing personal before the state and cover are accepted', async ({ page }) => {
@@ -136,20 +138,4 @@ test.describe('insurance quote request', () => {
       }
     });
   }
-
-  test('the home page links to it only while requests are open', async ({ page }) => {
-    let open = false;
-    await hangarbook(page, { status: () => ({ open, coverages: [] }) });
-    await page.goto('/');
-    const link = page.locator('[data-quote-link]');
-    const asked = page.waitForResponse(`${API}status`);
-    await link.scrollIntoViewIfNeeded();
-    await asked;
-    await expect(link).toHaveText(/Request an insurance comparison/);
-    open = true;
-    await page.reload();
-    await link.scrollIntoViewIfNeeded();
-    await expect(link).toHaveAttribute('href', PAGE);
-    await expect(link).toHaveText(/Request an insurance quote/);
-  });
 });

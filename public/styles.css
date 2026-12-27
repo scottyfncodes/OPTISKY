@@ -256,8 +256,8 @@ h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.0
   .logo { width: 219px; }
   .header-call, .menu-toggle { display: none; }
   .primary-nav { display: block; }
-  .primary-nav ul { display: flex; align-items: center; gap: 2.25rem; }
-  .primary-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; font-weight: 500; }
+  .primary-nav ul { display: flex; align-items: center; gap: clamp(1.25rem, 5.75vw - 2.06rem, 2.25rem); }
+  .primary-nav a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; font-weight: 500; }
   .primary-nav .nav-cta { margin-left: .25rem; padding: 0 1.25rem; font-weight: 600; background: var(--navy); color: var(--ivory); border: 1px solid var(--navy); transition: background-color 200ms ease, border-color 200ms ease; }
   /* Over the photograph the hero's own button is the one in gold. */
   .site-header:not(.is-solid) .nav-cta { background: transparent; border-color: rgba(247, 247, 245, .42); }
@@ -461,7 +461,7 @@ h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.0
 .footer-base small { font-size: .8125rem; }
 @media (min-width: 921px) {
   .footer-grid { grid-template-columns: 1fr auto auto; column-gap: clamp(1.75rem, 4vw, 5rem); }
-  .footer-nav ul { display: flex; gap: clamp(1.125rem, 2vw, 2rem); }
+  .footer-nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(1.125rem, 2vw, 2rem); }
   .footer-contact { display: flex; align-items: baseline; gap: 1.5rem; }
   .footer-nav a, .footer-contact { white-space: nowrap; }
   /* Room for the logo first: the airport goes above the number. */
@@ -519,6 +519,9 @@ form > .hint { margin-top: 1.25rem; }
 .quote .button[disabled] { opacity: .6; cursor: default; }
 .quote-message { display: grid; justify-items: start; gap: 1rem; color: var(--text-body); }
 .quote-message h2 { margin: 0; color: var(--text); }
+.quote-message h3 { margin-top: 1.5rem; font-size: 1rem; letter-spacing: 0; color: var(--text); }
+.quote-message .ready { margin-top: 0; }
+.quote-message .ready li { border-color: var(--rule); color: var(--text-body); }
 .quote-message .particulars { width: 100%; margin: .5rem 0 0; color: var(--text); }
 .quote-loading { color: var(--text-muted); }
 .quote-refusal, .quote-error, .quote-practice { width: 100%; margin-bottom: 1.5rem; padding: 1rem 0; border-block: 1px solid var(--rule-strong); }
