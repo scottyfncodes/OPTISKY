@@ -10,6 +10,11 @@ test.beforeEach(({ page }) => page.route('https://hangarbook.vercel.app/**', (ro
   route.fulfill({ json: { open: false }, headers: { 'access-control-allow-origin': '*' } })
 )));
 
+// Page views from a test are not visits, and Pulse's host turns away a browser that loads this often.
+test.beforeEach(({ page }) => page.route('https://haveanapp-pulse-collect.vercel.app/**', (route) => (
+  route.fulfill({ contentType: 'application/javascript', body: '' })
+)));
+
 test.describe('OptiSky home page', () => {
   test('loads without console errors or failed requests', async ({ page }) => {
     const problems = [];
@@ -25,8 +30,10 @@ test.describe('OptiSky home page', () => {
     await page.waitForLoadState('networkidle');
 
     expect(problems).toEqual([]);
+    await expect(page.locator('script[src="https://haveanapp-pulse-collect.vercel.app/p.js"]')).toHaveCount(1);
     await expect(page).toHaveTitle(/OptiSky/);
-    await expect(page.locator('h1')).toHaveText(/Expert guidance\s+for every\s+mile\s+ahead\./);
+    await expect(page.locator('h1')).toHaveText('Turnkey solutions for the sky.');
+    await expect(page.locator('#expertise-title')).toHaveText(/Expert guidance\s+for every\s+mile\s+ahead\./);
   });
 
   test('every image renders', async ({ page }) => {
@@ -189,6 +196,21 @@ test.describe('OptiSky home page', () => {
       // In the tall frame the tail tops out 39% of the way down and the wheels stand at 69%.
       expect(title.y + title.height).toBeLessThanOrEqual(photo.y + photo.height * 0.392);
       expect(copy.y).toBeGreaterThanOrEqual(photo.y + photo.height * 0.69);
+    });
+  }
+
+  // On wider screens the tailplane reaches in from the right: the headline ends above it or before it.
+  for (const [width, height] of [[921, 700], [1024, 768], [1200, 900], [1280, 800], [1440, 900]]) {
+    test(`the headline clears the tail at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const photo = await page.locator('.hero-photo').boundingBox();
+      const lastLine = await page.locator('.hero h1 .nowrap').boundingBox();
+      // The frame is 16:9 and held to the right; the tailplane's tip is 46% across and 29% down.
+      const tip = { x: photo.x + photo.width - photo.height * (16 / 9) * 0.54, y: photo.y + photo.height * 0.29 };
+      const baseline = lastLine.y + lastLine.height * 0.8;
+      expect(baseline <= tip.y || lastLine.x + lastLine.width <= tip.x).toBe(true);
     });
   }
 
